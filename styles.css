@@ -1,0 +1,1590 @@
+/* ==========================================================================
+   Jaafar Sadiq — «الكَرّاسة» (The Baghdad Monograph Layout System)
+   Completely custom layout invented from the identity:
+   - Right-edge vertical Arabic bookbinding spine (desktop) / top stitched rail (mobile)
+   - Cropped poster-lockup cover hero with cream registration colophon ticket
+   - Four distinct full-bleed editorial spreads (never a repeated card grid)
+   - Interactive Arabic Services Specimen Ledger
+   - Inverted warm cream back end-paper closing colophon
+   Palette: #14190E (ground), #EBE0C6 (cream), #572115 (rust), #193929 (forest)
+   ========================================================================== */
+
+:root {
+  --ink-dark: #14190E;
+  --cream: #EBE0C6;
+  --rust: #572115;
+  --rust-deep: #461A10;
+  --rust-hover: #6B2A1B;
+  --forest: #193929;
+
+  --cream-80: rgba(235, 224, 198, 0.82);
+  --cream-68: rgba(235, 224, 198, 0.70);
+  --cream-rule: rgba(235, 224, 198, 0.20);
+  --cream-rule-strong: rgba(235, 224, 198, 0.40);
+
+  --dark-75: rgba(20, 25, 14, 0.78);
+  --dark-60: rgba(20, 25, 14, 0.64);
+  --dark-rule: rgba(20, 25, 14, 0.22);
+  --dark-rule-strong: rgba(20, 25, 14, 0.46);
+
+  --font-ar: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-en: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --spine-w: 62px;
+  --rail-h: 46px;
+  --pad-x: clamp(1.25rem, 4.5vw, 4rem);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--ink-dark);
+  color: var(--cream);
+  font-family: var(--font-ar);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--ink-dark);
+  color: var(--cream);
+  overflow-x: hidden;
+  min-height: 100vh;
+  padding-top: var(--rail-h);
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+/* Tactile cotton paper grain overlay across entire monograph */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 95;
+  opacity: 0.052;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 210px 210px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.en {
+  font-family: var(--font-en);
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+
+.endpaper :focus-visible,
+.slip :focus-visible,
+.plate-monolith :focus-visible {
+  outline-color: var(--ink-dark);
+}
+
+/* ==========================================================================
+   BINDING SPINE (Persistent Rust Arabic Book Spine)
+   Mobile: Top stitched tab rail | Desktop: Right-edge vertical spine
+   ========================================================================== */
+.spine {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--rail-h);
+  z-index: 70;
+  background-color: var(--rust);
+  color: var(--cream);
+  border-bottom: 1px solid rgba(235, 224, 198, 0.24);
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.spine-brand {
+  display: none;
+}
+
+.spine-tabs {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.spine-tab {
+  flex: 1;
+  display: flex;
+}
+
+.spine-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(235, 224, 198, 0.78);
+  border-left: 1px solid rgba(235, 224, 198, 0.16);
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  position: relative;
+}
+
+.spine-tab:last-child .spine-link {
+  border-left: none;
+}
+
+.spine-link:hover {
+  color: var(--cream);
+  background-color: rgba(20, 25, 14, 0.22);
+}
+
+.spine-link.is-active {
+  background-color: var(--cream);
+  color: var(--ink-dark);
+}
+
+.spine-progress {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 2px;
+  width: 0%;
+  background-color: var(--cream);
+  pointer-events: none;
+}
+
+.spine-foot {
+  display: none;
+}
+
+/* Main folio canvas */
+.folio {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   COVER («الغلاف المقطوع») — Cropped Asymmetric Arabic Poster Hero
+   ========================================================================== */
+.cover {
+  position: relative;
+  min-height: calc(100svh - var(--rail-h));
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  padding-inline: var(--pad-x);
+  padding-top: clamp(1.25rem, 3vh, 2.25rem);
+  padding-bottom: 0;
+  background-color: var(--ink-dark);
+  overflow: hidden;
+  border-bottom: 1px solid var(--cream-rule);
+}
+
+/* Architectural vertical datum rule cutting through the cover */
+.cover-datum {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 36%;
+  width: 1px;
+  background-color: rgba(235, 224, 198, 0.13);
+  pointer-events: none;
+}
+
+.cover-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--cream-rule);
+}
+
+.cover-tag {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--cream-80);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cover-square {
+  width: 9px;
+  height: 9px;
+  background-color: var(--rust);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.cover-folio-num {
+  font-size: 0.72rem;
+  color: var(--cream-68);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+/* Sculptural counter-balanced Arabic typography lockup */
+.cover-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(2rem, 6vh, 3.5rem);
+}
+
+.cover-name {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-ar);
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.cover-word {
+  display: block;
+}
+
+.cover-word--first {
+  font-size: clamp(5.2rem, 25vw, 15.5rem);
+  align-self: flex-start;
+}
+
+.cover-word--last {
+  font-size: clamp(5.2rem, 25vw, 15.5rem);
+  align-self: flex-end;
+  color: var(--cream);
+  margin-top: 0.08em;
+  position: relative;
+}
+
+/* Flat rust registration underline tucked cleanly beneath second name */
+.cover-word--last::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: clamp(6px, 0.9vw, 10px);
+  background-color: var(--rust);
+  margin-top: 0.28em;
+}
+
+/* Cream Tip-in Colophon Slip stamped onto the dark cover */
+.slip {
+  position: relative;
+  z-index: 3;
+  background-color: var(--cream);
+  color: var(--ink-dark);
+  padding: 1.25rem 1.35rem;
+  margin-top: 1.75rem;
+  margin-bottom: clamp(1.75rem, 4vh, 2.75rem);
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.65rem 1.25rem;
+  border-right: 5px solid var(--rust);
+}
+
+.slip-k {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rust);
+  white-space: nowrap;
+}
+
+.slip-v {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-dark);
+  line-height: 1.45;
+}
+
+.slip-en {
+  grid-column: 1 / -1;
+  padding-top: 0.6rem;
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--dark-rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--dark-60);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* Bottom Cover Contents Strip — jumps straight to any plate */
+.cover-index {
+  position: relative;
+  z-index: 2;
+  margin-inline: calc(-1 * var(--pad-x));
+  border-top: 1px solid var(--cream-rule);
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.index-jump {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.95rem var(--pad-x);
+  border-bottom: 1px solid var(--cream-rule);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--cream-80);
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+
+.index-jump:nth-child(odd) {
+  border-left: 1px solid var(--cream-rule);
+}
+
+.index-jump:hover {
+  background-color: var(--forest);
+  color: var(--cream);
+}
+
+.index-jump-num {
+  font-family: var(--font-ar);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   FOUR DISTINCT EDITORIAL PLATES («لوحات مطبعية»)
+   Each plate invents a different spatial proportion and tonal field.
+   ========================================================================== */
+.plate {
+  position: relative;
+  border-bottom: 1px solid var(--cream-rule);
+  scroll-margin-top: var(--rail-h);
+}
+
+/* Shared print crop mark button behavior */
+.plate-media-btn {
+  display: block;
+  width: 100%;
+  text-align: right;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 420ms var(--ease);
+}
+
+.plate-media-btn:hover .plate-img {
+  transform: scale(1.022);
+}
+
+.plate-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 600ms var(--ease);
+}
+
+.plate-inspect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid currentColor;
+  transition: opacity 180ms var(--ease);
+}
+
+.plate-inspect:hover {
+  opacity: 0.72;
+}
+
+.plate-numeral {
+  font-family: var(--font-ar);
+  font-weight: 700;
+  line-height: 0.85;
+  display: block;
+}
+
+.plate-title {
+  font-family: var(--font-ar);
+  font-weight: 700;
+  line-height: 1.28;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+}
+
+.plate-subtitle {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: block;
+  margin-top: 0.9rem;
+}
+
+.plate-note {
+  font-size: 0.98rem;
+  line-height: 1.72;
+  max-width: 34ch;
+}
+
+.plate-facts {
+  border-top: 1px solid currentColor;
+  padding-top: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  font-size: 0.82rem;
+  opacity: 0.82;
+}
+
+/* --------------------------------------------------------------------------
+   PLATE 01 — AWARESY IDENTITY: The Cream Specimen Monolith Split
+   -------------------------------------------------------------------------- */
+.plate--one {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--ink-dark);
+}
+
+.plate-monolith {
+  background-color: var(--cream);
+  color: var(--ink-dark);
+  padding: clamp(2.5rem, 6vw, 4.5rem) var(--pad-x);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.25rem;
+}
+
+.plate--one .plate-numeral {
+  font-size: clamp(4.75rem, 11vw, 8.5rem);
+  color: var(--rust);
+}
+
+.plate--one .plate-subtitle {
+  color: var(--dark-60);
+}
+
+.plate--one .plate-note {
+  color: var(--dark-75);
+}
+
+.plate--one .plate-facts {
+  border-top-color: var(--dark-rule-strong);
+  color: var(--dark-75);
+}
+
+.plate--one .plate-inspect {
+  color: var(--ink-dark);
+  border-bottom-color: var(--rust);
+  align-self: flex-start;
+}
+
+.plate-one-visual {
+  padding: clamp(1.5rem, 4vw, 3.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ink-dark);
+}
+
+.crop-frame {
+  position: relative;
+  width: 100%;
+  padding: 12px;
+}
+
+/* Authentic printer's hairline registration crop ticks */
+.crop-frame::before,
+.crop-frame::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--cream-rule-strong);
+  border-style: solid;
+  pointer-events: none;
+}
+
+.crop-frame::before {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+}
+
+.crop-frame::after {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+}
+
+/* --------------------------------------------------------------------------
+   PLATE 02 — MINISTRY OF ENVIRONMENT: Forest Civic Seal Chamber
+   -------------------------------------------------------------------------- */
+.plate--two {
+  background-color: var(--forest);
+  color: var(--cream);
+  padding: clamp(3.5rem, 8vw, 7rem) var(--pad-x);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.plate-two-seal {
+  position: relative;
+  width: 100%;
+  border: 1px solid rgba(235, 224, 198, 0.28);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  background-color: rgba(20, 25, 14, 0.16);
+}
+
+.plate-two-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-top: 1px solid rgba(235, 224, 198, 0.28);
+  padding-top: 1.5rem;
+}
+
+.plate--two .plate-numeral {
+  font-size: clamp(4.25rem, 9vw, 7.25rem);
+  color: var(--cream);
+}
+
+.plate--two .plate-subtitle {
+  color: var(--cream-68);
+}
+
+.plate--two .plate-note {
+  color: var(--cream-80);
+}
+
+.plate--two .plate-facts {
+  border-top-color: rgba(235, 224, 198, 0.25);
+  color: var(--cream-80);
+}
+
+/* --------------------------------------------------------------------------
+   PLATE 03 — OWNERSHIP POSTER: Rust Poster Wall Tension Split
+   -------------------------------------------------------------------------- */
+.plate--three {
+  display: grid;
+  grid-template-columns: 1fr;
+  background-color: var(--ink-dark);
+}
+
+.plate-three-wall {
+  background-color: var(--rust);
+  color: var(--cream);
+  padding: clamp(3rem, 7vw, 5.5rem) var(--pad-x);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.plate--three .plate-numeral {
+  font-size: clamp(4.5rem, 11vw, 9rem);
+  color: var(--cream);
+}
+
+.plate--three .plate-subtitle {
+  color: rgba(235, 224, 198, 0.78);
+}
+
+.plate--three .plate-note {
+  color: var(--cream);
+}
+
+.plate--three .plate-facts {
+  border-top-color: rgba(235, 224, 198, 0.30);
+}
+
+.plate-three-visual {
+  padding: clamp(2rem, 6vw, 5rem) var(--pad-x);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ink-dark);
+}
+
+.poster-frame {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--cream-rule);
+}
+
+/* --------------------------------------------------------------------------
+   PLATE 04 — MEDUSA POSTER: Quiet Exhibition Wall Gallery
+   -------------------------------------------------------------------------- */
+.plate--four {
+  background-color: var(--ink-dark);
+  color: var(--cream);
+  padding: clamp(4rem, 10vw, 8.5rem) var(--pad-x);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: end;
+}
+
+.plate-four-placard {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-right: 3px solid var(--forest);
+  padding-right: 1.35rem;
+}
+
+.plate--four .plate-numeral {
+  font-size: clamp(4.25rem, 9vw, 7.5rem);
+  color: var(--cream);
+}
+
+.plate--four .plate-subtitle {
+  color: var(--cream-68);
+}
+
+.plate--four .plate-note {
+  color: var(--cream-80);
+}
+
+.plate--four .plate-facts {
+  border-top-color: var(--cream-rule);
+}
+
+.plate-four-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.plate-four-visual .poster-frame {
+  max-width: 500px;
+  border-color: rgba(235, 224, 198, 0.24);
+}
+
+/* ==========================================================================
+   SERVICES SPECIMEN LEDGER («دفتر الخدمات»)
+   Interactive Arabic print-block switcher — zero agency card grids!
+   ========================================================================== */
+.services {
+  background-color: var(--ink-dark);
+  color: var(--cream);
+  padding: clamp(4.5rem, 9vw, 8rem) var(--pad-x);
+  border-bottom: 1px solid var(--cream-rule);
+  scroll-margin-top: var(--rail-h);
+}
+
+.ledger-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--cream-rule-strong);
+}
+
+.ledger-eyebrow {
+  font-size: 0.85rem;
+  color: var(--rust);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ledger-eyebrow-cream {
+  color: var(--cream-68);
+  font-weight: 400;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.ledger-title {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.08;
+  color: var(--cream);
+}
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--cream-rule);
+}
+
+.ledger-triggers {
+  display: flex;
+  flex-direction: column;
+}
+
+.ledger-btn {
+  width: 100%;
+  text-align: right;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: baseline;
+  gap: 0.75rem 1rem;
+  padding: 1.35rem 0.5rem;
+  border-bottom: 1px solid var(--cream-rule);
+  transition: background-color 200ms var(--ease), color 200ms var(--ease), padding-inline 200ms var(--ease);
+}
+
+.ledger-btn:hover {
+  background-color: rgba(235, 224, 198, 0.05);
+  padding-inline: 1rem;
+}
+
+.ledger-btn.is-active {
+  background-color: var(--rust);
+  color: var(--cream);
+  padding-inline: 1.15rem;
+}
+
+.ledger-num {
+  font-family: var(--font-ar);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: inherit;
+}
+
+.ledger-label {
+  font-size: clamp(1.35rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.ledger-en {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.72;
+}
+
+/* Mobile inline expansion directly below active button */
+.ledger-mobile-body {
+  background-color: var(--forest);
+  color: var(--cream);
+  padding: 1.25rem 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--cream-rule);
+  display: none;
+}
+
+.ledger-mobile-body.is-open {
+  display: block;
+}
+
+.ledger-mobile-body p {
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: var(--cream-80);
+  margin-bottom: 0.85rem;
+}
+
+.ledger-mobile-meta {
+  font-size: 0.84rem;
+  color: var(--cream);
+  font-weight: 600;
+}
+
+/* Desktop live specimen showcase panel */
+.ledger-specimen {
+  display: none;
+}
+
+/* ==========================================================================
+   CLOSING END-PAPER («ختم التواصل») — Full-bleed Cream Back Sheet
+   Inverts the entire dark monograph for an unmistakable Baghdad colophon finale
+   ========================================================================== */
+.endpaper {
+  background-color: var(--cream);
+  color: var(--ink-dark);
+  padding: clamp(4.5rem, 11vw, 9rem) var(--pad-x) clamp(2rem, 4vw, 3rem);
+  scroll-margin-top: var(--rail-h);
+}
+
+.endpaper-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--ink-dark);
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--rust);
+}
+
+.endpaper-kicker .en {
+  font-size: 0.72rem;
+  color: var(--dark-60);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.endpaper-main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 4rem);
+  align-items: end;
+  margin-bottom: clamp(4rem, 9vw, 6.5rem);
+}
+
+.endpaper-headline {
+  font-family: var(--font-ar);
+  font-weight: 700;
+  font-size: clamp(2.85rem, 9.5vw, 7.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--ink-dark);
+  max-width: 11ch;
+}
+
+.endpaper-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.endpaper-copy {
+  font-size: 1.02rem;
+  line-height: 1.72;
+  color: var(--dark-75);
+  max-width: 34ch;
+}
+
+.btn-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  background-color: var(--rust);
+  color: var(--cream);
+  padding: 1.15rem 2rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  border: 2px solid var(--rust);
+  min-width: 240px;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.btn-stamp:hover {
+  background-color: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--cream);
+}
+
+.btn-stamp-arrow {
+  font-family: var(--font-ar);
+  font-size: 1.15rem;
+}
+
+.colophon-bar {
+  border-top: 1px solid var(--dark-rule-strong);
+  padding-top: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  font-size: 0.86rem;
+  color: var(--dark-75);
+}
+
+.colophon-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.colophon-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--rust);
+}
+
+.copy-email-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--ink-dark);
+  border-bottom: 1px solid var(--dark-rule-strong);
+  padding-bottom: 0.1rem;
+  align-self: flex-start;
+  transition: color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.copy-email-btn:hover {
+  color: var(--rust);
+  border-bottom-color: var(--rust);
+}
+
+.copy-badge {
+  font-size: 0.74rem;
+  background-color: var(--forest);
+  color: var(--cream);
+  padding: 0.12rem 0.5rem;
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+}
+
+.copy-badge.is-visible {
+  opacity: 1;
+}
+
+.back-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  align-self: flex-start;
+}
+
+.back-top-link:hover {
+  color: var(--rust);
+}
+
+/* ==========================================================================
+   SPECIMEN LIGHTBOX & INQUIRY DRAWER (Flat, Crisp, Architectural)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background-color: rgba(20, 25, 14, 0.92);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 220ms var(--ease), visibility 220ms var(--ease);
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-panel {
+  width: 100%;
+  max-height: 92svh;
+  overflow-y: auto;
+  background-color: var(--ink-dark);
+  color: var(--cream);
+  border-top: 4px solid var(--rust);
+  padding: 1.5rem var(--pad-x) 2.5rem;
+  transform: translateY(18px);
+  transition: transform 260ms var(--ease);
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translateY(0);
+}
+
+.modal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--cream-rule);
+  margin-bottom: 1.75rem;
+}
+
+.modal-tag {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cream-80);
+}
+
+.modal-close {
+  border: 1px solid var(--cream-rule-strong);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.modal-close:hover {
+  background-color: var(--rust);
+  border-color: var(--rust);
+}
+
+.lightbox-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+.lightbox-media {
+  border: 1px solid var(--cream-rule);
+  background-color: rgba(235, 224, 198, 0.03);
+}
+
+.lightbox-media img {
+  max-height: 68vh;
+  width: 100%;
+  object-fit: contain;
+}
+
+.lightbox-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.lightbox-num {
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 0.9;
+  color: var(--rust);
+}
+
+.lightbox-title {
+  font-size: clamp(1.8rem, 3.6vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.lightbox-en {
+  font-size: 0.78rem;
+  color: var(--cream-68);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.lightbox-desc {
+  font-size: 0.98rem;
+  line-height: 1.75;
+  color: var(--cream-80);
+}
+
+.lightbox-ledger {
+  border-top: 1px solid var(--cream-rule);
+}
+
+.lightbox-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--cream-rule);
+  font-size: 0.9rem;
+}
+
+.lightbox-row dt {
+  color: var(--cream-68);
+}
+
+.lightbox-row dd {
+  font-weight: 600;
+  text-align: left;
+}
+
+.lightbox-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.lightbox-nav-btn {
+  border: 1px solid var(--cream-rule-strong);
+  padding: 0.65rem 1.05rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.lightbox-nav-btn:hover {
+  background-color: var(--forest);
+  border-color: var(--cream);
+}
+
+/* Cream inquiry drawer */
+.modal-panel--cream {
+  background-color: var(--cream);
+  color: var(--ink-dark);
+  border-top-color: var(--rust);
+}
+
+.modal-panel--cream .modal-bar {
+  border-bottom-color: var(--dark-rule-strong);
+}
+
+.modal-panel--cream .modal-tag {
+  color: var(--rust);
+}
+
+.modal-panel--cream .modal-close {
+  border-color: var(--dark-rule-strong);
+  color: var(--ink-dark);
+}
+
+.modal-panel--cream .modal-close:hover {
+  background-color: var(--ink-dark);
+  border-color: var(--ink-dark);
+  color: var(--cream);
+}
+
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-dark);
+  display: flex;
+  justify-content: space-between;
+}
+
+.field-label .en {
+  font-size: 0.7rem;
+  color: var(--dark-60);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.field-control {
+  width: 100%;
+  background-color: transparent;
+  color: var(--ink-dark);
+  border: 1px solid var(--dark-rule-strong);
+  border-radius: 0;
+  padding: 0.82rem 0.95rem;
+  font-family: var(--font-ar);
+  font-size: 0.95rem;
+}
+
+.field-control:focus {
+  outline: none;
+  border-color: var(--rust);
+  background-color: rgba(20, 25, 14, 0.04);
+}
+
+.field-control::placeholder {
+  color: var(--dark-60);
+}
+
+textarea.field-control {
+  min-height: 108px;
+  resize: vertical;
+}
+
+.inquiry-note {
+  font-size: 0.82rem;
+  color: var(--dark-60);
+  line-height: 1.55;
+}
+
+.inquiry-done {
+  background-color: var(--forest);
+  color: var(--cream);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.inquiry-done[hidden] {
+  display: none;
+}
+
+.inquiry-done h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.inquiry-done p {
+  font-size: 0.95rem;
+  color: var(--cream-80);
+}
+
+/* ==========================================================================
+   DESKTOP ARCHITECTURE (>= 900px) — Vertical Right-Edge Bookbinding Spine
+   ========================================================================== */
+@media (min-width: 768px) {
+  .cover-index {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .index-jump {
+    border-bottom: none;
+    border-left: 1px solid var(--cream-rule);
+  }
+
+  .index-jump:last-child {
+    border-left: none;
+  }
+
+  .colophon-bar {
+    grid-template-columns: 1.2fr 1.5fr 0.8fr auto;
+    align-items: end;
+  }
+
+  .endpaper-main {
+    grid-template-columns: 7fr 5fr;
+  }
+
+  .endpaper-side {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .modal-backdrop {
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .modal-panel {
+    max-width: 1120px;
+    border: 1px solid var(--cream-rule-strong);
+    border-top: 5px solid var(--rust);
+    padding: 2rem 2.5rem 2.5rem;
+  }
+
+  .modal-panel--cream {
+    max-width: 620px;
+    border: 2px solid var(--ink-dark);
+    border-top: 6px solid var(--rust);
+  }
+
+  .lightbox-grid {
+    grid-template-columns: 7fr 5fr;
+    gap: 2.75rem;
+    align-items: start;
+  }
+}
+
+@media (min-width: 900px) {
+  body {
+    padding-top: 0;
+    padding-right: var(--spine-w);
+  }
+
+  /* Transform mobile top rail into permanent Right-Edge Vertical Arabic Spine */
+  .spine {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: var(--spine-w);
+    height: 100vh;
+    flex-direction: column;
+    border-bottom: none;
+    border-left: 1px solid rgba(235, 224, 198, 0.28);
+  }
+
+  .spine-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid rgba(235, 224, 198, 0.2);
+    writing-mode: vertical-rl;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--cream);
+  }
+
+  .spine-tabs {
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .spine-tab {
+    flex: 0 0 54px;
+  }
+
+  .spine-link {
+    border-left: none;
+    border-bottom: 1px solid rgba(235, 224, 198, 0.14);
+    font-size: 0.95rem;
+  }
+
+  .spine-tab:first-child .spine-link {
+    border-top: 1px solid rgba(235, 224, 198, 0.14);
+  }
+
+  .spine-progress {
+    top: 0;
+    right: auto;
+    left: 0;
+    bottom: auto;
+    width: 3px;
+    height: 0%;
+  }
+
+  .spine-foot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 1.25rem;
+    border-top: 1px solid rgba(235, 224, 198, 0.2);
+    writing-mode: vertical-rl;
+    font-family: var(--font-en);
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(235, 224, 198, 0.72);
+  }
+
+  .cover {
+    min-height: 100svh;
+  }
+
+  /* Cover: asymmetric sculptural poster lockup with cream ticket anchored bottom-left */
+  .cover-stage {
+    position: relative;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .cover-word--first {
+    font-size: clamp(7rem, 17vw, 15.5rem);
+    margin-right: 0;
+  }
+
+  .cover-word--last {
+    font-size: clamp(7rem, 17vw, 15.5rem);
+    align-self: flex-end;
+    margin-left: 2vw;
+  }
+
+  .slip {
+    position: absolute;
+    left: var(--pad-x);
+    top: 16%;
+    margin-top: 0;
+    margin-bottom: 0;
+    width: 320px;
+  }
+
+  /* Distinct Plate Architectures on Desktop */
+  .plate {
+    scroll-margin-top: 0;
+  }
+
+  /* Plate 01: Cream monolith column (38%) + Dark specimen visual (62%) */
+  .plate--one {
+    grid-template-columns: 5fr 8fr;
+    min-height: 82svh;
+  }
+
+  .plate-one-visual {
+    padding: clamp(2.5rem, 5vw, 5rem);
+  }
+
+  /* Plate 02: Forest chamber — large seal left/center, vertical ledger right */
+  .plate--two {
+    grid-template-columns: 4fr 8fr;
+    gap: clamp(3rem, 6vw, 6rem);
+    min-height: 80svh;
+  }
+
+  .plate-two-ledger {
+    border-top: none;
+    border-left: 1px solid rgba(235, 224, 198, 0.25);
+    padding-top: 0;
+    padding-left: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  /* Plate 03: Stark 50/50 Rust Wall vs Dark Poster */
+  .plate--three {
+    grid-template-columns: 1fr 1fr;
+    min-height: 90svh;
+  }
+
+  /* Plate 04: Asymmetric Gallery Wall — tall poster offset with museum placard */
+  .plate--four {
+    grid-template-columns: 5fr 7fr;
+    min-height: 88svh;
+    align-items: center;
+  }
+
+  .plate-four-visual {
+    justify-content: flex-start;
+  }
+
+  /* Services interactive specimen panel */
+  .services {
+    scroll-margin-top: 0;
+  }
+
+  .ledger-grid {
+    grid-template-columns: 5fr 7fr;
+    border: 1px solid var(--cream-rule);
+    min-height: 440px;
+  }
+
+  .ledger-triggers {
+    border-left: 1px solid var(--cream-rule);
+  }
+
+  .ledger-btn {
+    padding: 1.75rem 1.5rem;
+  }
+
+  .ledger-btn:last-of-type {
+    border-bottom: none;
+  }
+
+  .ledger-mobile-body,
+  .ledger-mobile-body.is-open {
+    display: none;
+  }
+
+  .ledger-specimen {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(2.25rem, 4vw, 3.75rem);
+    background-color: var(--forest);
+    color: var(--cream);
+    transition: background-color 260ms var(--ease), color 260ms var(--ease);
+  }
+
+  .ledger-specimen[data-tone="cream"] {
+    background-color: var(--cream);
+    color: var(--ink-dark);
+  }
+
+  .ledger-specimen[data-tone="rust"] {
+    background-color: var(--rust);
+    color: var(--cream);
+  }
+
+  .ledger-specimen[data-tone="forest"] {
+    background-color: var(--forest);
+    color: var(--cream);
+  }
+
+  .specimen-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  .specimen-num {
+    font-size: clamp(3rem, 5.5vw, 4.75rem);
+    font-weight: 700;
+    line-height: 0.85;
+  }
+
+  .specimen-en {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+  }
+
+  .specimen-body {
+    padding-block: 2rem;
+  }
+
+  .specimen-heading {
+    font-size: clamp(2rem, 3.8vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .specimen-desc {
+    font-size: 1.05rem;
+    line-height: 1.75;
+    max-width: 38ch;
+    opacity: 0.88;
+  }
+
+  .specimen-foot {
+    border-top: 1px solid currentColor;
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.88rem;
+  }
+
+  .specimen-ref {
+    font-weight: 700;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 0.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
